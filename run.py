@@ -5,6 +5,7 @@ import numpy as np
 import json
 import sys
 import pandas as pd
+import time
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Minimal MLOps Batch Job")
@@ -91,7 +92,20 @@ def load_and_validate_dataset(input_path):
 
     return df
 
+def process_data(df, window):
+    logging.info("Computing rolling mean")
 
+    df["close"] = pd.to_numeric(df["close"])
+
+    df["rolling_mean"] = df["close"].rolling(window=window).mean()
+
+    logging.info("Generating trading signals")
+
+    df["signal"] = (
+        df["close"] > df["rolling_mean"]
+    ).astype(int)
+
+    return df
 
 def main():
     args = parse_arguments()
@@ -107,6 +121,7 @@ def main():
 
         logging.info("Random seed set successfully")
         df = load_and_validate_dataset(args.input)
+        df = process_data(df, config["window"])
 
         metrics = {
             "version": config["version"],
