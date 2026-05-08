@@ -89,6 +89,7 @@ def load_and_validate_dataset(input_path):
 
     logging.info(f"Dataset loaded successfully")
     logging.info(f"Rows loaded: {len(df)}")
+    # logging.info(df.isnull().sum())
 
     return df
 
@@ -107,12 +108,34 @@ def process_data(df, window):
 
     return df
 
+def compute_metrics(df, version, seed, latency_ms):
+    rows_processed = len(df)
+
+    signal_rate = round(df["signal"].mean(), 4)
+
+    metrics = {
+        "version": version,
+        "rows_processed": rows_processed,
+        "metric": "signal_rate",
+        "value": signal_rate,
+        "latency_ms": latency_ms,
+        "seed": seed,
+        "status": "success"
+    }
+
+    logging.info(f"Rows processed: {rows_processed}")
+    logging.info(f"Signal rate: {signal_rate}")
+    logging.info(f"Latency: {latency_ms} ms")
+
+    return metrics
+
 def main():
     args = parse_arguments()
 
     setup_logging(args.log_file)
 
     logging.info("Job started")
+    start_time = time.time()
 
     try:
         config = load_and_validate_config(args.config)
@@ -123,16 +146,14 @@ def main():
         df = load_and_validate_dataset(args.input)
         df = process_data(df, config["window"])
 
-        metrics = {
-            "version": config["version"],
-            "rows_processed": 0,
-            "metric": "signal_rate",
-            "value": 0.0,
-            "latency_ms": 0,
-            "seed": config["seed"],
-            "status": "success"
-        }
+        latency_ms = int((time.time() - start_time) * 1000)
 
+        metrics = compute_metrics(
+        df=df,
+        version=config["version"],
+        seed=config["seed"],
+        latency_ms=latency_ms
+        )
         write_metrics(args.output, metrics)
 
         logging.info("Metrics file written successfully")
