@@ -1,0 +1,90 @@
+import argparse
+import logging
+import yaml
+import numpy as np
+import json
+import sys
+
+def parse_arguments():
+    parser = argparse.ArgumentParser(description="Minimal MLOps Batch Job")
+
+    parser.add_argument(
+        "--input",
+        required = True,
+        help = "Path to input csv file"
+    )
+
+    parser.add_argument(
+        "--config",
+        required = True,
+        help = "Path to yaml config file"
+    )
+
+    parser.add_argument(
+        "--output",
+        required = True,
+        help = "Path to output metrics JSON file"
+    )
+
+    parser.add_argument(
+        "--log-file",
+        required = True,
+        help = "Path to log file"
+    )
+
+    return parser.parse_args()
+
+def setup_logging(log_file):
+    logging.basicConfig(
+        level = logging.INFO,
+        format = "%(asctime)s | %(levelname)s | %(message)s",
+        handlers = [
+            logging.FileHandler(log_file),
+            logging.StreamHandler()
+        ]
+    )
+
+def load_and_validate_config(config_path):
+    with open(config_path, "r") as file:
+        config = yaml.safe_load(file)
+    
+    required_fields = ["seed", "window", "version"]
+
+    for field in required_fields:
+        if field not in config:
+            raise ValueError(f"Missing required config field: {field}")
+        
+    logging.info("Config loaded successfully")
+
+    logging.info(f"Seed: {config['seed']}")
+    logging.info(f"Window: {config['window']}")
+    logging.info(f"Version: {config['version']}")
+
+    return config
+
+def write_metrics(output_path, metrics):
+    with open(output_path, "w") as file:
+        json.dump(metrics, file, indent=4)
+
+def main():
+    args = parse_arguments()
+
+    setup_logging(args.log_file)
+
+    logging.info("Job started")
+
+    logging.info(f"Input file: {args.input}")
+    logging.info(f"Config file: {args.config}")
+    logging.info(f"Output file: {args.output}")
+    logging.info(f"Log file: {args.log_file}")
+
+    config = load_and_validate_config(args.config)
+
+    np.random.seed(config["seed"])
+    logging.info("Random seed set successfully")
+
+    logging.info("Job completed successfully")
+
+
+if __name__ == "__main__":
+    main()
