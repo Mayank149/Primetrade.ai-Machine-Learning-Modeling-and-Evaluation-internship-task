@@ -4,6 +4,7 @@ import yaml
 import numpy as np
 import json
 import sys
+import pandas as pd
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Minimal MLOps Batch Job")
@@ -66,6 +67,32 @@ def write_metrics(output_path, metrics):
     with open(output_path, "w") as file:
         json.dump(metrics, file, indent=4)
 
+def load_and_validate_dataset(input_path):
+    try:
+        df = pd.read_csv("data.csv", header=None)
+        df = df[0].str.split(",", expand=True)
+        df.columns = df.iloc[0]
+        df = df[1:].reset_index(drop=True)
+
+    except pd.errors.EmptyDataError:
+        raise ValueError("CSV file is empty")
+
+    except pd.errors.ParserError:
+        raise ValueError("Invalid CSV format")
+
+    if df.empty:
+        raise ValueError("Dataset contains no rows")
+
+    if "close" not in df.columns:
+        raise ValueError("Missing required column: close")
+
+    logging.info(f"Dataset loaded successfully")
+    logging.info(f"Rows loaded: {len(df)}")
+
+    return df
+
+
+
 def main():
     args = parse_arguments()
 
@@ -79,6 +106,7 @@ def main():
         np.random.seed(config["seed"])
 
         logging.info("Random seed set successfully")
+        df = load_and_validate_dataset(args.input)
 
         metrics = {
             "version": config["version"],
