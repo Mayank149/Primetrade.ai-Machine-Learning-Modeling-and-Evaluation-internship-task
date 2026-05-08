@@ -73,17 +73,47 @@ def main():
 
     logging.info("Job started")
 
-    logging.info(f"Input file: {args.input}")
-    logging.info(f"Config file: {args.config}")
-    logging.info(f"Output file: {args.output}")
-    logging.info(f"Log file: {args.log_file}")
+    try:
+        config = load_and_validate_config(args.config)
 
-    config = load_and_validate_config(args.config)
+        np.random.seed(config["seed"])
 
-    np.random.seed(config["seed"])
-    logging.info("Random seed set successfully")
+        logging.info("Random seed set successfully")
 
-    logging.info("Job completed successfully")
+        metrics = {
+            "version": config["version"],
+            "rows_processed": 0,
+            "metric": "signal_rate",
+            "value": 0.0,
+            "latency_ms": 0,
+            "seed": config["seed"],
+            "status": "success"
+        }
+
+        write_metrics(args.output, metrics)
+
+        logging.info("Metrics file written successfully")
+
+        print(json.dumps(metrics, indent=4))
+
+        logging.info("Job completed successfully")
+
+        sys.exit(0)
+
+    except Exception as e:
+        logging.exception("Job failed")
+
+        error_metrics = {
+            "version": "v1",
+            "status": "error",
+            "error_message": str(e)
+        }
+
+        write_metrics(args.output, error_metrics)
+
+        print(json.dumps(error_metrics, indent=4))
+
+        sys.exit(1)
 
 
 if __name__ == "__main__":

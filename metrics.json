@@ -1,0 +1,5 @@
+{
+    "version": "v1",
+    "status": "error",
+    "error_message": "[Errno 2] No such file or directory: 'config2.yaml'"
+}

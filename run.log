@@ -15,3 +15,21 @@
 2026-05-08 14:12:55,510 | INFO | Version: v1
 2026-05-08 14:12:55,510 | INFO | Random seed set successfully
 2026-05-08 14:12:55,510 | INFO | Job completed successfully
+2026-05-08 15:15:06,482 | INFO | Job started
+2026-05-08 15:15:06,485 | INFO | Config loaded successfully
+2026-05-08 15:15:06,485 | INFO | Seed: 42
+2026-05-08 15:15:06,487 | INFO | Window: 5
+2026-05-08 15:15:06,489 | INFO | Version: v1
+2026-05-08 15:15:06,493 | INFO | Random seed set successfully
+2026-05-08 15:15:06,496 | INFO | Metrics file written successfully
+2026-05-08 15:15:06,496 | INFO | Job completed successfully
+2026-05-08 15:16:16,028 | INFO | Job started
+2026-05-08 15:16:16,030 | ERROR | Job failed
+Traceback (most recent call last):
+  File "C:\Users\Mayank Bansal\OneDrive\Desktop\coding\Internshala project\run.py", line 77, in main
+    config = load_and_validate_config(args.config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Mayank Bansal\OneDrive\Desktop\coding\Internshala project\run.py", line 48, in load_and_validate_config
+    with open(config_path, "r") as file:
+         ^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'config2.yaml'
